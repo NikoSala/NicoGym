@@ -41,6 +41,60 @@ const ROUTINES = {
   domingo: [],
 };
 
+const ROUTINES_B = {
+  lunes: [
+    ["press-banca-barra", 3, "8-12"],
+    ["remo-mancuerna-una-mano", 3, "8-12 por lado"],
+    ["jalon-polea-al-pecho", 3, "8-12"],
+    ["hammer-curl", 3, "10-15"],
+    ["extension-triceps-polea-unilateral", 3, "10-15 por lado"],
+  ],
+  martes: [
+    ["sentadilla-barra", 3, "8-12"],
+    ["curl-femoral-sentado", 3, "10-15"],
+    ["extension-cuadriceps-maquina", 3, "10-15"],
+    ["abductores-maquina", 3, "12-15"],
+    ["gemelos-prensa-piernas", 3, "12-20"],
+  ],
+  jueves: [
+    ["press-inclinado", 3, "8-12"],
+    ["remo-pecho-apoyado-maquina", 3, "8-12"],
+    ["press-hombros-maquina", 3, "8-12"],
+    ["curl-inclinado-alterno-supinacion", 3, "10-15"],
+    ["patada-triceps-polea-baja", 3, "10-15 por lado"],
+  ],
+  viernes: [
+    ["prensa-piernas-maquina", 3, "8-12"],
+    ["curl-femoral-sentado", 3, "10-15"],
+    ["extension-cuadriceps-maquina", 3, "10-15"],
+    ["aductores-maquina", 3, "12-15"],
+    ["gemelos-prensa-piernas", 3, "12-20"],
+  ],
+};
+
+const RUTINA_ALTERNANCIA_DESDE = "2026-12-07";
+
+function obtenerSemanaRutina(fecha = UI.getHoy()) {
+  return Storage._getSemanaKey(new Date(`${fecha}T12:00:00`));
+}
+
+function obtenerVarianteBaseDeSemana(fecha = UI.getHoy()) {
+  const lunes = new Date(`${fecha}T12:00:00`);
+  lunes.setHours(0, 0, 0, 0);
+  lunes.setDate(lunes.getDate() - ((lunes.getDay() + 6) % 7));
+  const ancla = new Date(`${RUTINA_ALTERNANCIA_DESDE}T00:00:00`);
+  const semanas = Math.round((lunes - ancla) / (7 * 24 * 60 * 60 * 1000));
+  return Math.abs(semanas % 2) === 0 ? "A" : "B";
+}
+
+function obtenerVarianteRutinaSeleccionada(dia, fecha = UI.getHoy()) {
+  const semana = obtenerSemanaRutina(fecha);
+  const guardada = STATE.rutinasSeleccionadas?.[semana]?.[dia];
+  return guardada === "A" || guardada === "B"
+    ? guardada
+    : obtenerVarianteBaseDeSemana(fecha);
+}
+
 // Plan que se mantiene durante la semana de transición (hasta el 28 de octubre de 2026).
 const ROUTINES_ANTERIORES = {
   lunes: [
@@ -120,6 +174,8 @@ function getPreparacionEjercicio(ejercicio) {
 function getRutinaDelDia(dia, fecha = UI.getHoy()) {
   const fechaCambio = STATE.rutinaNuevaDesde || "2026-10-29";
   if (fecha < fechaCambio) return ROUTINES_ANTERIORES[dia] || [];
+  if (obtenerVarianteRutinaSeleccionada(dia, fecha) === "B" && ROUTINES_B[dia])
+    return ROUTINES_B[dia];
 
   const fechaRutina = new Date(`${fecha}T12:00:00`);
   const semana = Storage._getSemanaKey(fechaRutina);

@@ -30,6 +30,7 @@ const STATE = {
   objetivos: [],
   rutinasPersonalizadas: {},
   rutinasTemporales: {},
+  rutinasSeleccionadas: {},
   materialDisponible: [],
 };
 

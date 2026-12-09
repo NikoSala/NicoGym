@@ -933,6 +933,32 @@ const Storage = {
       typeof STATE.rutinasPersonalizadas !== "object" ||
       Array.isArray(STATE.rutinasPersonalizadas)
     ) STATE.rutinasPersonalizadas = {};
+    const diasRutinaSeleccionable = ["lunes", "martes", "miercoles", "jueves", "viernes"];
+    const seleccionGuardada = STATE.rutinasSeleccionadas;
+    const seleccionesNormalizadas = {};
+    if (seleccionGuardada && typeof seleccionGuardada === "object" && !Array.isArray(seleccionGuardada)) {
+      const esFormatoAnterior = diasRutinaSeleccionable.some((dia) =>
+        seleccionGuardada[dia] === "A" || seleccionGuardada[dia] === "B",
+      );
+      if (esFormatoAnterior) {
+        const semanaActual = this._getSemanaKey(new Date());
+        seleccionesNormalizadas[semanaActual] = {};
+        diasRutinaSeleccionable.forEach((dia) => {
+          if (seleccionGuardada[dia] === "A" || seleccionGuardada[dia] === "B")
+            seleccionesNormalizadas[semanaActual][dia] = seleccionGuardada[dia];
+        });
+      } else {
+        Object.entries(seleccionGuardada).forEach(([semana, porDia]) => {
+          if (!/^\d{4}-W\d{2}$/.test(semana) || !porDia || typeof porDia !== "object" || Array.isArray(porDia)) return;
+          const validas = {};
+          diasRutinaSeleccionable.forEach((dia) => {
+            if (porDia[dia] === "A" || porDia[dia] === "B") validas[dia] = porDia[dia];
+          });
+          if (Object.keys(validas).length) seleccionesNormalizadas[semana] = validas;
+        });
+      }
+    }
+    STATE.rutinasSeleccionadas = seleccionesNormalizadas;
     ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"].forEach((dia) => {
       const rutina = STATE.rutinasPersonalizadas[dia];
       if (rutina === undefined) return;
@@ -1392,6 +1418,7 @@ const Storage = {
           materialDisponible: "array",
           rutinasPersonalizadas: "object",
           rutinasTemporales: "object",
+          rutinasSeleccionadas: "object",
         };
         for (const [campo, tipo] of Object.entries(campos)) {
           if (datosEstado[campo] === undefined) continue;
