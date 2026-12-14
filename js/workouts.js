@@ -22,6 +22,13 @@ function etiquetaVarianteRutina(dia, variante) {
   return variante === base ? "Volver al plan" : "Elegir para este día";
 }
 
+function fechaJuevesAnterior(fecha = UI.getHoy()) {
+  const dia = new Date(`${fecha}T12:00:00`);
+  const diasDesdeJueves = (dia.getDay() - 4 + 7) % 7 || 7;
+  dia.setDate(dia.getDate() - diasDesdeJueves);
+  return UI.formatFecha(dia);
+}
+
 const Rutinas = {
   seleccionarVariante(dia, variante) {
     if (!DAY_KEYS_ROUTINE.includes(dia) || !["A", "B"].includes(variante)) return;
@@ -121,7 +128,6 @@ const Rutinas = {
                                 <div style="font-size:12px;color:var(--text-secondary);margin:4px 0 10px;">
                                     ⏱️ Duración orientativa: ${estimarDuracionRutina(dia, ejercicios)} · incluye pausas
                                 </div>
-
                                 <details class="routine-load-guide">
                                     <summary>Cómo elegir el peso</summary>
                                     <div class="routine-load-guide-content">

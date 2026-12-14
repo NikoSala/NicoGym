@@ -287,6 +287,7 @@ const APP = {
       pendiente.dia === dia
     ) {
       modoEntrenoActivo = true;
+      ejerciciosOmitidosEntreno = [...(pendiente.ejerciciosOmitidosEntreno || [])];
 
       ejerciciosEntreno = ejercicios.map((e, index) => {
         return {
@@ -343,6 +344,7 @@ const APP = {
         esSerieCalentamiento: index === 0,
         seriesEntreno: e.esCaminata ? 0 : obtenerSeriesObjetivoEjercicio(e) + (index === 0 ? 1 : 0),
       }));
+      ejerciciosOmitidosEntreno = [];
 
       if (duplicarUltima) {
         const ultimaSesion = [...STATE.historialEntrenos]
@@ -359,6 +361,7 @@ const APP = {
             return {
               ...ejercicio,
               pesoInicial: Number(anterior.peso) || 0,
+              pesoInicialBarraIncluidaKg: Number(anterior.pesoBarraIncluidaKg),
               repsSugeridas: reps.valid ? reps.series : [],
             };
           });
@@ -849,7 +852,10 @@ const APP = {
     const pesoUltimo = Array.isArray(registroAnterior?.pesos) && registroAnterior.pesos.length
       ? Number(registroAnterior.pesos[registroAnterior.pesos.length - 1])
       : Number(registroAnterior?.peso) || 0;
-    if (!ej.pesoInicial && pesoUltimo > 0) ej.pesoInicial = pesoUltimo;
+    if (!ej.pesoInicial && pesoUltimo > 0) {
+      ej.pesoInicial = pesoUltimo;
+      ej.pesoInicialBarraIncluidaKg = Number(registroAnterior?.pesoBarraIncluidaKg);
+    }
 
     const parsed = registro
       ? parseReps(registro.reps)
@@ -876,6 +882,16 @@ const APP = {
       : ej.pesoInicial || (Number.isFinite(pesoEspecifico) && pesoEspecifico > 0
       ? pesoEspecifico
       : this.pesoSesionEntreno || Number(registro?.peso) || 0);
+    if (ej.id === "press-banca-barra" && pesoActualEntreno > 0) {
+      const barraRegistrada = Number(registro?.pesoBarraIncluidaKg);
+      const barraAnterior = Number(ej.pesoInicialBarraIncluidaKg);
+      const pesoBarraIncluida = Number.isFinite(barraRegistrada) && barraRegistrada >= 0
+        ? barraRegistrada
+        : Number.isFinite(barraAnterior) && barraAnterior >= 0
+          ? barraAnterior
+          : obtenerPesoBarraPressBanca();
+      pesoActualEntreno = Math.max(0, pesoActualEntreno - pesoBarraIncluida);
+    }
 
     ejercicioIniciadoAt = Date.now();
 
@@ -965,7 +981,7 @@ const APP = {
     // ==========================================
 
     const configuracionCarga =
-      typeof WEIGHTS !== "undefined" && ej.tipoCarga
+      typeof WEIGHTS !== "undefined" && ej.tipoCarga && ej.id !== "press-banca-barra"
         ? this._buscarConfiguracionCarga(
             ej.tipoCarga,
             pesoActualEntreno || this.pesoSesionEntreno,
@@ -1004,6 +1020,7 @@ const APP = {
     ) {
       etiquetaCarga = "Carga seleccionada";
     }
+    if (ej.id === "press-banca-barra") etiquetaCarga = "Carga total (incluye barra)";
 
     // ==========================================
     // CUERPO PRINCIPAL
@@ -1142,10 +1159,11 @@ const APP = {
               </div>
               
               ${ej.esSerieCalentamiento && seriesActualesEntreno.length === 0 ? `
-                <label class="me-workout-load-manual-label" for="mePesoCalentamiento">Peso de calentamiento (kg)</label>
-                <input class="me-workout-load-manual-input" type="number" id="mePesoCalentamiento" min="0" max="500" step="0.5" value="${pesosSeriesActualesEntreno[0] || 30}" aria-label="Peso de calentamiento en kilogramos">
+                <label class="me-workout-load-manual-label" for="mePesoCalentamiento">${ej.id === "press-banca-barra" ? "Discos del calentamiento (kg)" : "Peso de calentamiento (kg)"}</label>
+                <input class="me-workout-load-manual-input" type="number" id="mePesoCalentamiento" min="0" max="500" step="0.5" value="${ej.id === "press-banca-barra" ? (pesosSeriesActualesEntreno.length ? Math.max(0, Number(pesosSeriesActualesEntreno[0]) - obtenerPesoBarraPressBanca()) : 0) : (pesosSeriesActualesEntreno[0] || 30)}" aria-label="Peso de calentamiento en kilogramos">
                 <div class="me-workout-load-hint" style="margin-top:4px;font-size:9px;color:var(--text-muted);">Esta serie queda marcada aparte y no cuenta entre las efectivas.</div>
-              ` : ej.tipoCarga ? `
+                ${ej.id === "press-banca-barra" ? `<div class="me-workout-load-hint">Introduce solo los discos; se suman ${obtenerPesoBarraPressBanca()} kg de barra.</div>` : ""}
+              ` : ej.tipoCarga && ej.id !== "press-banca-barra" ? `
                 <div class="me-workout-load-value" style="cursor: pointer;" onclick="APP._abrirSelectorPeso('${ej.nombre}')">
                   <span id="mePesoEjercicioDisplay" style="font-size: 24px; font-weight: 900; color: #d7a126;">
                     ${pesoActualEntreno || '—'}
@@ -1160,10 +1178,16 @@ const APP = {
                 <label class="me-workout-load-manual-label" for="mePesoSerie" style="margin-top:10px;">Peso de esta serie (kg)</label>
                 <input class="me-workout-load-manual-input" type="number" id="mePesoSerie" min="0.1" max="500" step="0.5" value="${pesoActualEntreno || ""}" aria-label="Peso de esta serie en kilogramos">
               ` : `
-                <label class="me-workout-load-manual-label" for="mePeso">${ExerciseLibrary._escapar(etiquetaCargaManual)} (kg)</label>
+                <label class="me-workout-load-manual-label" for="mePeso">${ej.id === "press-banca-barra" ? "Peso de los discos en total" : ExerciseLibrary._escapar(etiquetaCargaManual)} (kg)</label>
                 <input class="me-workout-load-manual-input" type="number" id="mePeso" min="0" max="500" step="0.5" value="${pesoActualEntreno}" placeholder="${ExerciseLibrary._escapar(textoCargaManualCero)}" aria-label="${ExerciseLibrary._escapar(etiquetaCargaManual)} en kilogramos">
+                ${ej.id === "press-banca-barra" ? `<div class="me-workout-load-hint">Se añadirán ${obtenerPesoBarraPressBanca()} kg de barra al peso introducido.</div>` : ""}
                 ${ej.progresionCargaInversa ? `<div class="me-workout-load-hint">Más kilos de asistencia hacen las repeticiones más fáciles.</div>` : ""}
               `}
+
+              ${ej.id === "press-banca-barra" ? `
+                <label class="me-workout-load-manual-label" for="mePesoBarra" style="margin-top:10px;">Peso de la barra (kg)</label>
+                <input class="me-workout-load-manual-input" type="number" id="mePesoBarra" min="0" max="50" step="0.5" value="${obtenerPesoBarraPressBanca()}" onchange="APP._actualizarPesoBarraPressBanca(this.value)" aria-label="Peso de la barra en kilogramos">
+              ` : ""}
 
               ${
                 textoCarga
@@ -1255,6 +1279,10 @@ const APP = {
               ${ej.esSerieCalentamiento && seriesActualesEntreno.length === 0 ? "Primero, una serie ligera" : `Serie ${Math.max(1, seriesActualesEntreno.length + (ej.esSerieCalentamiento ? 0 : 1))} de ${obtenerSeriesObjetivoEjercicio(ej)}`}
             </span>
 
+          </button>
+
+          <button type="button" class="btn btn-ghost btn-block" onclick="APP._omitirEjercicio()">
+            Omitir este ejercicio y continuar
           </button>
 
         </section>
@@ -1488,7 +1516,7 @@ const APP = {
     if (!ej || this._guardandoSerie) return;
     const pesoId = ej.esSerieCalentamiento && seriesActualesEntreno.length === 0
       ? "mePesoCalentamiento"
-      : ej.tipoCarga ? "mePesoSerie" : "mePeso";
+      : ej.tipoCarga && ej.id !== "press-banca-barra" ? "mePesoSerie" : "mePeso";
     const pesoActual = document.getElementById(pesoId)?.value ?? "";
     const repsActuales = document.getElementById("meRepsSerie")?.value ?? "";
     const usaSegundos = /\b(?:s|seg(?:undos?)?)\b/i.test(String(ej.reps || ""));
@@ -1496,7 +1524,7 @@ const APP = {
       <div class="me-set-review">
         <h2>Revisar serie</h2>
         <p>${escapeHTML(ej.nombre)} · comprueba los datos antes de guardarlos.</p>
-        <label for="meRevisionPeso">Peso (kg)</label>
+        <label for="meRevisionPeso">${ej.id === "press-banca-barra" ? `Discos (kg; se suman ${obtenerPesoBarraPressBanca()} kg de barra)` : "Peso (kg)"}</label>
         <input id="meRevisionPeso" type="number" min="0" max="500" step="0.5" value="${escapeHTML(String(pesoActual))}" inputmode="decimal">
         <label for="meRevisionReps">${usaSegundos ? "Duración (segundos)" : "Repeticiones"}</label>
         <input id="meRevisionReps" type="number" min="1" max="100" step="1" value="${escapeHTML(String(repsActuales))}" inputmode="numeric">
@@ -1505,6 +1533,17 @@ const APP = {
           <button type="button" class="btn btn-primary" onclick="APP._confirmarGuardarSerie('${pesoId}')">Confirmar serie</button>
         </div>
       </div>`);
+  },
+
+  _actualizarPesoBarraPressBanca(valor) {
+    const peso = Number(valor);
+    if (!Number.isFinite(peso) || peso < 0 || peso > 50) {
+      UI.toast("Introduce un peso de barra entre 0 y 50 kg", "error");
+      return;
+    }
+    STATE.config.pesoBarraPressBanca = peso;
+    Storage._save();
+    this._mostrarEjercicio();
   },
 
   _confirmarGuardarSerie(pesoId) {
@@ -1526,12 +1565,13 @@ const APP = {
     const pesoManual = Number(document.getElementById("mePeso")?.value || 0);
     const pesoSerie = Number(document.getElementById("mePesoSerie")?.value);
     const pesoCalentamiento = Number(document.getElementById("mePesoCalentamiento")?.value);
-    const peso = ej.esSerieCalentamiento && seriesActualesEntreno.length === 0
+    const pesoIntroducido = ej.esSerieCalentamiento && seriesActualesEntreno.length === 0
       ? pesoCalentamiento
-      : ej.tipoCarga ? pesoSerie : pesoManual;
+      : ej.tipoCarga && ej.id !== "press-banca-barra" ? pesoSerie : pesoManual;
+    const peso = pesoIntroducido + (ej.id === "press-banca-barra" ? obtenerPesoBarraPressBanca() : 0);
     const reps = parseInt(document.getElementById("meRepsSerie")?.value, 10);
 
-    if (!Number.isFinite(peso) || peso < 0 || (ej.tipoCarga && peso === 0)) {
+    if (!Number.isFinite(pesoIntroducido) || pesoIntroducido < 0 || (ej.tipoCarga && ej.id !== "press-banca-barra" && peso === 0)) {
       UI.toast(
         ej.tipoCarga
           ? "Introduce un peso válido"
@@ -1575,7 +1615,7 @@ const APP = {
     let registro = entrenamiento.ejercicios.find((e) => coincideRegistroEjercicio(e, ej));
 
     const configuracionCarga =
-      typeof WEIGHTS !== "undefined" && ej.tipoCarga
+      typeof WEIGHTS !== "undefined" && ej.tipoCarga && ej.id !== "press-banca-barra"
         ? WEIGHTS.buscar(peso, ej.tipoCarga)
         : null;
 
@@ -1607,6 +1647,7 @@ const APP = {
 
     registro.exerciseId = ej.id;
     registro.peso = peso;
+    if (ej.id === "press-banca-barra") registro.pesoBarraIncluidaKg = obtenerPesoBarraPressBanca();
     registro.tipoCarga = ej.tipoCarga || null;
     registro.tipo = ej.progresionCargaInversa
       ? "asistencia"
@@ -1692,6 +1733,34 @@ const APP = {
       if (CONFIG.TEMPORIZADOR_DESCANSO) this._mostrarDescanso(ej.descanso || 60);
       else this._mostrarEjercicio();
     }
+  },
+
+  _omitirEjercicio() {
+    const ej = ejerciciosEntreno[idxEjercicioActual];
+    if (!ej) return;
+    const indiceActual = idxEjercicioActual;
+    if (STATE.checks[`${ej.dia}-${indiceActual}`] === true) {
+      UI.toast("Este ejercicio ya está completado", "info");
+      return;
+    }
+    if (seriesActualesEntreno.length) {
+      const confirmar = window.confirm("Este ejercicio tiene series sin completar. ¿Quieres omitirlo y conservar las series que ya registraste?");
+      if (!confirmar) return;
+    }
+    if (!ejerciciosOmitidosEntreno.includes(ej.id)) ejerciciosOmitidosEntreno.push(ej.id);
+    seriesActualesEntreno = [];
+    pesosSeriesActualesEntreno = [];
+    const siguiente = ejerciciosEntreno.findIndex((ejercicio, indice) => {
+      if (indice === indiceActual || ejerciciosOmitidosEntreno.includes(ejercicio.id)) return false;
+      if (ejercicio.esCaminata) return !cardioCompletado;
+      return STATE.checks[`${ejercicio.dia}-${indice}`] !== true;
+    });
+    if (siguiente >= 0) {
+      idxEjercicioActual = siguiente;
+      this._mostrarEjercicio();
+      return;
+    }
+    this._finalizarEntreno();
   },
 
   _recalcularTotalesSesion() {
@@ -1981,6 +2050,7 @@ const APP = {
       (e) => e.fecha === hoyStr && e.dia === dia,
     );
     const indicePendiente = ejerciciosEntreno.findIndex((ejercicio) => {
+      if (ejerciciosOmitidosEntreno.includes(ejercicio.id)) return false;
       if (ejercicio.esCaminata) return !cardioCompletado;
       const registro = entrenamiento?.ejercicios?.find((item) => coincideRegistroEjercicio(item, ejercicio));
       const repeticiones = registro ? parseReps(registro.reps) : { valid: false, series: [] };
@@ -2044,6 +2114,7 @@ const APP = {
       idxEjercicioActual,
       pesoSesionEntreno: this.pesoSesionEntreno,
       ejerciciosEntreno: ejerciciosEntreno.map((e) => ({ ...e })),
+      ejerciciosOmitidosEntreno: [...ejerciciosOmitidosEntreno],
       cardioCompletado,
       startTimeEntreno,
       recordsConseguidos: [...recordsConseguidos],
@@ -2069,6 +2140,7 @@ const APP = {
     modoEntrenoActivo = false;
     this.pesoSesionEntreno = 0;
     ejerciciosEntreno = [];
+    ejerciciosOmitidosEntreno = [];
     idxEjercicioActual = 0;
     recordsConseguidos = [];
     cardioCompletado = false;

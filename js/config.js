@@ -3,7 +3,7 @@
         // ==========================================
         const CONFIG = {
             VERSION: '3.4',
-            STATE_SCHEMA_VERSION: 33,
+            STATE_SCHEMA_VERSION: 34,
             BACKUP_VERSION: 3,
             ALTURA: null,
             PESO_OBJETIVO: null,

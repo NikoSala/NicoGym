@@ -73,6 +73,14 @@ const ROUTINES_B = {
 };
 
 const RUTINA_ALTERNANCIA_DESDE = "2026-12-07";
+const PESO_BARRA_PRESS_BANCA = 20;
+
+function obtenerPesoBarraPressBanca() {
+  const pesoGuardado = Number(STATE.config?.pesoBarraPressBanca);
+  return Number.isFinite(pesoGuardado) && pesoGuardado >= 0 && pesoGuardado <= 50
+    ? pesoGuardado
+    : PESO_BARRA_PRESS_BANCA;
+}
 
 function obtenerSemanaRutina(fecha = UI.getHoy()) {
   return Storage._getSemanaKey(new Date(`${fecha}T12:00:00`));

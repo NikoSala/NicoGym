@@ -854,6 +854,24 @@ const Storage = {
         d.schemaVersion = 33;
         version = 33;
         cambio = true;
+      } else if (version === 33) {
+        const pesoBarra = Number(d.config?.pesoBarraPressBanca);
+        const kgBarra = Number.isFinite(pesoBarra) && pesoBarra >= 0 && pesoBarra <= 50 ? pesoBarra : 20;
+        d.config = { ...(d.config || {}), pesoBarraPressBanca: kgBarra };
+        (d.historialEntrenos || []).forEach((sesion) => {
+          (sesion.ejercicios || []).forEach((ejercicio) => {
+            if (ejercicio.exerciseId !== "press-banca-barra" && ejercicio.nombre !== "Press banca con barra") return;
+            if (Number(ejercicio.pesoBarraIncluidaKg) > 0) return;
+            if (Number.isFinite(Number(ejercicio.peso))) ejercicio.peso = Number(ejercicio.peso) + kgBarra;
+            if (Array.isArray(ejercicio.pesos))
+              ejercicio.pesos = ejercicio.pesos.map((peso) => Number(peso) + kgBarra);
+            ejercicio.pesoBarraIncluidaKg = kgBarra;
+            cambio = true;
+          });
+        });
+        d.schemaVersion = 34;
+        version = 34;
+        cambio = true;
       } else {
         break;
       }

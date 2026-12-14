@@ -37,6 +37,7 @@ const STATE = {
 let diaActivo = "lunes";
 let modoEntrenoActivo = false;
 let ejerciciosEntreno = [];
+let ejerciciosOmitidosEntreno = [];
 let idxEjercicioActual = 0;
 let temporizadorDescanso = null;
 let tiempoDescanso = 0;

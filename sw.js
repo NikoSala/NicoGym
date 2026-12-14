@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "nicogym-";
-const CACHE_VERSION = "shell-v94";
+const CACHE_VERSION = "shell-v97";
 const SHELL_CACHE = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-v1`;
 const MAX_RUNTIME_CACHE_ENTRIES = 120;
@@ -12,22 +12,22 @@ const APP_SHELL = [
   "./img/logo-nicogym-600.jpg",
   "./img/icon-192.png",
   "./img/icon-512.png",
-  "./js/config.js?v=20261117c",
+  "./js/config.js?v=20261214b",
   "./js/exercise-names.js",
   "./js/exercises.js?v=20261117b",
   "./js/exercise-library.js?v=20261028c",
   "./js/helpers.js?v=20261117b",
-  "./js/routines.js?v=20261209b",
+  "./js/routines.js?v=20261214b",
   "./js/cargas.js",
-  "./js/storage.js?v=20261209a",
-  "./js/state.js?v=20261209a",
+  "./js/storage.js?v=20261214b",
+  "./js/state.js?v=20261214a",
   "./js/ui.js?v=20261001b",
   "./js/modal.js",
   "./js/records.js?v=20261117b",
   "./js/progression.js?v=20261117b",
-  "./js/app.js?v=20261209a",
+  "./js/app.js?v=20261214b",
   "./js/dashboard.js?v=20261029e",
-  "./js/workouts.js?v=20261209a",
+  "./js/workouts.js?v=20261214b",
   "./js/week.js?v=20261117b",
   "./js/weight.js?v=20260826",
   "./js/stats.js?v=20261117b",
@@ -36,7 +36,7 @@ const APP_SHELL = [
   "./js/settings.js?v=20261001a",
   "./js/comparador.js?v=20261117b",
   "./js/objetivos.js?v=20261021d",
-  "./js/history.js?v=20261117b",
+  "./js/history.js?v=20261214c",
   "./js/init.js?v=20261028b",
 ];
 
