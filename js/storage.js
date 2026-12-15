@@ -872,6 +872,32 @@ const Storage = {
         d.schemaVersion = 34;
         version = 34;
         cambio = true;
+      } else if (version === 34) {
+        // Actualiza las rutinas A guardadas y descarta checks ligados al orden anterior.
+        d.rutinasPersonalizadas = {
+          ...(d.rutinasPersonalizadas || {}),
+          martes: [
+            ["prensa-horizontal", 3, "8-12"],
+            ["extension-cuadriceps-maquina", 3, "10-15"],
+            ["curl-femoral-sentado", 3, "10-15"],
+            ["abductores-maquina", 3, "12-15"],
+          ],
+          viernes: [
+            ["prensa-piernas-45", 3, "8-12"],
+            ["curl-femoral-sentado", 3, "10-15"],
+            ["aductores-maquina", 3, "12-15"],
+            ["gemelo-sentado-maquina", 3, "12-20"],
+          ],
+        };
+        if (d.checks && typeof d.checks === "object") {
+          Object.keys(d.checks).forEach((clave) => {
+            if (clave.startsWith("martes-") || clave.startsWith("viernes-"))
+              delete d.checks[clave];
+          });
+        }
+        d.schemaVersion = 35;
+        version = 35;
+        cambio = true;
       } else {
         break;
       }

@@ -14,7 +14,7 @@ const ROUTINES = {
   ],
 
   martes: [
-    ["prensa-piernas-maquina", 3, "8-12"],
+    ["prensa-horizontal", 3, "8-12"],
     ["extension-cuadriceps-maquina", 3, "10-15"],
     ["curl-femoral-sentado", 3, "10-15"],
     ["abductores-maquina", 3, "12-15"],
@@ -31,10 +31,10 @@ const ROUTINES = {
   ],
 
   viernes: [
+    ["prensa-piernas-45", 3, "8-12"],
     ["curl-femoral-sentado", 3, "10-15"],
-    ["extension-cuadriceps-maquina", 3, "10-15"],
     ["aductores-maquina", 3, "12-15"],
-    ["gemelos-prensa-piernas", 3, "12-20"],
+    ["gemelo-sentado-maquina", 3, "12-20"],
   ],
 
   sabado: [],
@@ -50,11 +50,11 @@ const ROUTINES_B = {
     ["extension-triceps-polea-unilateral", 3, "10-15 por lado"],
   ],
   martes: [
-    ["sentadilla-barra", 3, "8-12"],
+    ["sentadilla-hack-maquina", 3, "8-12"],
     ["curl-femoral-sentado", 3, "10-15"],
     ["extension-cuadriceps-maquina", 3, "10-15"],
     ["abductores-maquina", 3, "12-15"],
-    ["gemelos-prensa-piernas", 3, "12-20"],
+    ["gemelo-sentado-maquina", 3, "12-20"],
   ],
   jueves: [
     ["press-inclinado", 3, "8-12"],
@@ -64,11 +64,11 @@ const ROUTINES_B = {
     ["patada-triceps-polea-baja", 3, "10-15 por lado"],
   ],
   viernes: [
-    ["prensa-piernas-maquina", 3, "8-12"],
+    ["prensa-piernas-45", 3, "8-12"],
     ["curl-femoral-sentado", 3, "10-15"],
     ["extension-cuadriceps-maquina", 3, "10-15"],
     ["aductores-maquina", 3, "12-15"],
-    ["gemelos-prensa-piernas", 3, "12-20"],
+    ["gemelo-sentado-maquina", 3, "12-20"],
   ],
 };
 
@@ -159,11 +159,15 @@ const PREPARACION_EJERCICIOS = {
   "curl-biceps-maquina": "Ajusta el asiento para que los codos coincidan con el eje de giro y apóyalos en el soporte.",
   "alternating-dumbbell-curl": "De pie, una mancuerna en cada mano y los brazos junto al cuerpo.",
   "prensa-piernas-maquina": "Ajusta respaldo y asiento; apoya toda la espalda y coloca los pies en la plataforma.",
+  "prensa-horizontal": "Ajusta el asiento para que las rodillas queden flexionadas al inicio; apoya espalda y pelvis y coloca los pies a la anchura de las caderas.",
+  "prensa-piernas-45": "Ajusta el respaldo y los topes de seguridad de la prensa a 45°. Apoya espalda y pelvis y coloca los pies a la anchura de las caderas en la plataforma.",
+  "sentadilla-hack-maquina": "Ajusta los topes de seguridad, apoya la espalda y los hombros en los cojines y coloca los pies a la anchura de los hombros en la plataforma.",
   "extension-cuadriceps-maquina": "Alinea la rodilla con el eje de la máquina y coloca el rodillo sobre la parte baja de la espinilla.",
   "curl-femoral-sentado": "Alinea la rodilla con el eje de giro; coloca el rodillo por encima de los talones y apoya la espalda.",
   "abductores-maquina": "Ajusta los topes para empujar las piernas hacia fuera; mantén la espalda apoyada.",
   "aductores-maquina": "Ajusta los topes para juntar las piernas hacia dentro; mantén la espalda apoyada.",
   "gemelos-prensa-piernas": "En la prensa, apoya la parte delantera de los pies en el borde inferior de la plataforma.",
+  "gemelo-sentado-maquina": "Ajusta el asiento para que las rodillas queden bajo el cojín y coloca los antepiés en la plataforma con los talones libres.",
   "extension-triceps-polea-sobre-cabeza": "Polea alta con cuerda; ponte de espaldas a una distancia que te permita alcanzarla sin encoger los hombros y da un paso al frente para tensar el cable.",
   "press-inclinado-maquina": "Ajusta asiento y respaldo inclinado para que las asas empiecen a la altura del pecho superior.",
   "aperturas": "Banco plano y una mancuerna en cada mano; apoya la espalda y mantén los codos ligeramente flexionados.",
@@ -221,6 +225,9 @@ const EJERCICIOS_DESCANSO_LARGO = new Set([
   "remo-pecho-apoyado-maquina",
   "press-hombros-maquina",
   "prensa-piernas-maquina",
+  "prensa-horizontal",
+  "prensa-piernas-45",
+  "sentadilla-hack-maquina",
   "jalon-polea-al-pecho",
   "remo-sentado-polea",
 ]);
