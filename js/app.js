@@ -1617,6 +1617,9 @@ const APP = {
       };
       STATE.historialEntrenos.push(entrenamiento);
     }
+    if (ROUTINES_B[dia] && !["A", "B"].includes(entrenamiento.varianteRutina)) {
+      entrenamiento.varianteRutina = obtenerVarianteRutinaSeleccionada(dia, hoy);
+    }
     let registro = entrenamiento.ejercicios.find((e) => coincideRegistroEjercicio(e, ej));
 
     const configuracionCarga =
@@ -1673,11 +1676,23 @@ const APP = {
     this._recalcularTotalesSesion();
     const ejerciciosDia = getEjerciciosPorDia(dia);
     const idxEjercicio = ejerciciosDia.findIndex((e) => e.id === ej.id);
+    if (idxEjercicio >= 0) registro.ordenPrevisto = idxEjercicio + 1;
     if (
       idxEjercicio >= 0 &&
       seriesActualesEntreno.length >= seriesObjetivo
-    )
+    ) {
       STATE.checks[`${dia}-${idxEjercicio}`] = true;
+      registro.finalizadoAt = new Date().toISOString();
+      entrenamiento.ejercicios
+        .map((item, indice) => ({ item, indice }))
+        .filter(({ item }) => item.finalizadoAt)
+        .sort((a, b) => {
+          const tiempoA = Date.parse(a.item.finalizadoAt);
+          const tiempoB = Date.parse(b.item.finalizadoAt);
+          return (Number.isFinite(tiempoA) ? tiempoA : 0) - (Number.isFinite(tiempoB) ? tiempoB : 0) || a.indice - b.indice;
+        })
+        .forEach(({ item }, indice) => { item.ordenReal = indice + 1; });
+    }
 
     if (seriesActualesEntreno.length >= seriesObjetivo) {
       const totalReps = ej.esSerieCalentamiento

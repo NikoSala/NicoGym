@@ -54,6 +54,7 @@ const Historial = {
 
   abrirEditorSesion(fecha = fechaJuevesAnterior(), dia = "jueves", variante = obtenerVarianteRutinaSeleccionada(dia, fecha)) {
     const sesion = STATE.historialEntrenos.find((item) => item.fecha === fecha && item.dia === dia);
+    if (["A", "B"].includes(sesion?.varianteRutina)) variante = sesion.varianteRutina;
     const ejerciciosRutina = this._ejerciciosEditor(dia, fecha, variante);
     const filas = ejerciciosRutina.map((ejercicio) => this._filaEditorSesion(ejercicio, sesion, dia === "jueves" && fecha === fechaJuevesAnterior()));
     const idsRutina = new Set(ejerciciosRutina.map((ejercicio) => ejercicio.id));
@@ -201,8 +202,23 @@ const Historial = {
       sesion = { fecha, dia, tipo: getResumenRutinaDelDia(dia, fecha), ejercicios: [] };
       STATE.historialEntrenos.push(sesion);
     }
+    const ejerciciosConOrden = ejercicios.map((ejercicio) => {
+      const previo = (sesion.ejercicios || []).find((item) =>
+        (ejercicio.exerciseId && item.exerciseId === ejercicio.exerciseId) || item.nombre === ejercicio.nombre,
+      );
+      if (!previo) return ejercicio;
+      return {
+        ...ejercicio,
+        ...["ordenPrevisto", "ordenReal", "finalizadoAt"].reduce((campos, campo) => {
+          if (previo[campo] !== undefined) campos[campo] = previo[campo];
+          return campos;
+        }, {}),
+      };
+    });
+    const variante = contenido.querySelector("#historySessionVariant")?.value;
+    if (["A", "B"].includes(variante)) sesion.varianteRutina = variante;
     const cardio = (sesion.ejercicios || []).filter((item) => item.tipo === "caminata");
-    sesion.ejercicios = [...ejercicios, ...cardio];
+    sesion.ejercicios = [...ejerciciosConOrden, ...cardio];
     if (!Storage._save()) {
       STATE.historialEntrenos = copia;
       return;
@@ -236,8 +252,13 @@ const Historial = {
         <div class="history-exercise-list">
           ${ejercicios.length ? ejercicios.map((ejercicio) => {
             const indiceEjercicio = sesion.ejercicios.indexOf(ejercicio);
+            const ordenReal = Number(ejercicio.ordenReal);
+            const ordenPrevisto = Number(ejercicio.ordenPrevisto);
+            const etiquetaOrden = Number.isInteger(ordenReal) && Number.isInteger(ordenPrevisto) && ordenReal !== ordenPrevisto
+              ? `<small class="history-exercise-order">Hecho ${ordenReal}.º</small>`
+              : "";
             return `<div class="history-exercise-item">
-              <span>${escapeHTML(ejercicio.nombre)}</span>
+              <span>${escapeHTML(ejercicio.nombre)}${etiquetaOrden}</span>
               <strong>${this._resumenSeries(ejercicio)}</strong>
               <button type="button" class="btn btn-ghost btn-sm history-edit-button" onclick="Historial.editarEjercicio(${indiceSesion}, ${indiceEjercicio})" aria-label="Editar ${escapeHTML(ejercicio.nombre)}">Editar</button>
             </div>`;
