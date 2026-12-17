@@ -57,6 +57,10 @@
                         <button class="btn btn-ghost btn-block" onclick="Storage.exportar()"><i class="fa-solid fa-download"></i> Exportar</button>
                         <button class="btn btn-ghost btn-block" onclick="document.getElementById('importFile').click()" style="margin-top:4px;"><i class="fa-solid fa-upload"></i> Importar</button>
                         <input type="file" id="importFile" accept=".json" class="hidden" onchange="Storage.importar(this.files[0]); this.value='';">
+                        <input id="gh-owner" value="nikosala" placeholder="Usuario GitHub" style="display:block;width:100%;margin-top:8px;">
+                        <input id="gh-repo" value="NicoGym-data" placeholder="Repo privado" style="display:block;width:100%;margin-top:4px;">
+                        <input id="gh-token" type="password" placeholder="Token GitHub (se guarda en este dispositivo)" autocomplete="off" style="display:block;width:100%;margin-top:4px;">
+                        <button class="btn btn-ghost btn-block" onclick="Storage.sincronizarConClaude()" style="margin-top:4px;"><i class="fa-solid fa-cloud-arrow-up"></i> Sincronizar con Muse</button>
                         <button class="btn btn-danger btn-block" onclick="APP.confirmarReset()" style="margin-top:4px;"><i class="fa-solid fa-trash"></i> Borrar todos los datos</button>
                     </div>
 

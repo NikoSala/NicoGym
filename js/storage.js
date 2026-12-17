@@ -1469,6 +1469,34 @@ const Storage = {
     }
   },
 
+  async sincronizarConClaude() {
+    try {
+      const cfg = NicoGymGitHubSync.getGitHubSyncConfig();
+      const owner = document.getElementById("gh-owner")?.value.trim() || cfg.owner;
+      const repo = document.getElementById("gh-repo")?.value.trim() || cfg.repo;
+      const token = document.getElementById("gh-token")?.value.trim() || cfg.token;
+      if (!owner || !repo || !token) {
+        UI.toast("⚠️ Rellena usuario, repo y token de GitHub", "error");
+        return;
+      }
+      NicoGymGitHubSync.saveGitHubSyncConfig({ owner, repo, token });
+      this._save();
+      UI.toast("⏳ Sincronizando con Muse…", "success");
+      const r = await NicoGymGitHubSync.syncToGitHub(
+        JSON.parse(JSON.stringify(STATE)),
+        { force: true },
+      );
+      if (r.ok) {
+        UI.toast("✅ Backup sincronizado con Muse", "success");
+      } else {
+        UI.toast(`❌ Error al sincronizar: ${r.reason}`, "error");
+      }
+    } catch (err) {
+      console.error("Error al sincronizar:", err);
+      UI.toast("❌ Error al sincronizar con Muse", "error");
+    }
+  },
+
   importar(file) {
     if (!file) {
       UI.toast("❌ No se seleccionó ningún archivo", "error");
