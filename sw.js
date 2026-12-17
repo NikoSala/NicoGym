@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "nicogym-";
-const CACHE_VERSION = "shell-v99";
+const CACHE_VERSION = "shell-v100";
 const SHELL_CACHE = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-v1`;
 const MAX_RUNTIME_CACHE_ENTRIES = 120;
@@ -37,8 +37,8 @@ const APP_SHELL = [
   "./js/comparador.js?v=20261117b",
   "./js/objetivos.js?v=20261021d",
   "./js/history.js?v=20261214c",
-  "./nicogym-sync-github.js?v=20261217a",
-  "./js/init.js?v=20261028b",
+  "./nicogym-sync-github.js?v=20261217b",
+  "./js/init.js?v=20261217a",
 ];
 
 self.addEventListener("install", (event) => {

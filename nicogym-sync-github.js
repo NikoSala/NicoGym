@@ -14,7 +14,20 @@ const GH_KEYS = {
   lastSyncAt: "nicogymGhLastSyncAt",
   lastHash: "nicogymGhLastHash",
 };
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+function inicioSemanaActualDomingo(ahora = new Date()) {
+  const domingo = new Date(ahora);
+  domingo.setHours(0, 0, 0, 0);
+  domingo.setDate(domingo.getDate() - domingo.getDay()); // 0 = domingo
+  return domingo;
+}
+
+function tocaSincronizarDomingo(lastSyncAt) {
+  if (!lastSyncAt) return true;
+  const ultima = Date.parse(lastSyncAt);
+  if (Number.isNaN(ultima)) return true;
+  // Toca si aún no se ha sincronizado desde el domingo de esta semana.
+  return ultima < inicioSemanaActualDomingo().getTime();
+}
 
 function saveGitHubSyncConfig({ owner, repo, branch = "main", path = "backup/latest.json", token }) {
   localStorage.setItem(GH_KEYS.owner, owner.trim());
@@ -61,7 +74,7 @@ async function sha256Hex(text) {
 async function syncToGitHub(state, { force = false } = {}) {
   const cfg = getGitHubSyncConfig();
   if (!cfg.owner || !cfg.repo || !cfg.token) return { ok: false, reason: "not_configured" };
-  if (!force && cfg.lastSyncAt && Date.now() - Date.parse(cfg.lastSyncAt) < WEEK_MS) {
+  if (!force && !tocaSincronizarDomingo(cfg.lastSyncAt)) {
     return { ok: true, reason: "not_due_yet", lastSyncAt: cfg.lastSyncAt };
   }
 
