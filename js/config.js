@@ -3,7 +3,7 @@
         // ==========================================
         const CONFIG = {
             VERSION: '3.5',
-            STATE_SCHEMA_VERSION: 35,
+            STATE_SCHEMA_VERSION: 37,
             BACKUP_VERSION: 3,
             ALTURA: null,
             PESO_OBJETIVO: null,
@@ -14,10 +14,10 @@
                 sabado: 'Sábado', domingo: 'Domingo' },
             TIPOS_RUTINA: {
                 lunes: 'Torso A · 5 ejercicios',
-                martes: 'Pierna A · 4 ejercicios',
+                martes: 'Pierna · 6 ejercicios',
                 miercoles: 'Descanso',
                 jueves: 'Torso B · 5 ejercicios',
-                viernes: 'Pierna B · 4 ejercicios',
+                viernes: 'Pierna · 6 ejercicios',
                 sabado: 'Descanso',
                 domingo: 'Descanso comodín'
             },

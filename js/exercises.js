@@ -1790,6 +1790,25 @@ function getExerciseDatabase() {
   exerciseDatabase.push(...ejerciciosDeMaquina);
   exerciseDatabase.push(
     {
+      id: "bicicleta-estatica",
+      nombre: "Bicicleta estática (resistencia baja)",
+      grupo: "Calentamiento",
+      categoria: "Cardio",
+      material: ["Bicicleta estática"],
+      musculosPrincipales: [],
+      musculosSecundarios: [],
+      descripcion: "Pedalea durante cinco minutos con una resistencia baja y un ritmo cómodo.",
+      consejos: "Ajusta el sillín para que la rodilla conserve una ligera flexión al bajar el pedal.",
+      errores: "No aumentes la resistencia ni fuerces un ritmo intenso durante el calentamiento.",
+      series: 1,
+      reps: "5 min",
+      dia: null,
+      dificultad: "facil",
+      tipoCarga: null,
+      intensidadMuscular: {},
+      urlGif: "https://fitnessprogramer.com/wp-content/uploads/2022/02/Stationary-Bike-Run.gif",
+    },
+    {
       id: "press-banca-barra",
       nombre: "Press banca con barra",
       grupo: "Pecho",

@@ -14,10 +14,12 @@ const ROUTINES = {
   ],
 
   martes: [
+    ["bicicleta-estatica", 1, "5 min"],
     ["prensa-horizontal", 3, "8-12"],
-    ["extension-cuadriceps-maquina", 3, "10-15"],
     ["curl-femoral-sentado", 3, "10-15"],
+    ["extension-cuadriceps-maquina", 3, "10-15"],
     ["abductores-maquina", 3, "12-15"],
+    ["gemelo-sentado-maquina", 3, "12-20"],
   ],
 
   miercoles: [],
@@ -31,8 +33,10 @@ const ROUTINES = {
   ],
 
   viernes: [
+    ["bicicleta-estatica", 1, "5 min"],
     ["prensa-piernas-45", 3, "8-12"],
     ["curl-femoral-sentado", 3, "10-15"],
+    ["extension-cuadriceps-maquina", 3, "10-15"],
     ["aductores-maquina", 3, "12-15"],
     ["gemelo-sentado-maquina", 3, "12-20"],
   ],
@@ -50,7 +54,8 @@ const ROUTINES_B = {
     ["extension-triceps-polea-unilateral", 3, "10-15 por lado"],
   ],
   martes: [
-    ["sentadilla-hack-maquina", 3, "8-12"],
+    ["bicicleta-estatica", 1, "5 min"],
+    ["prensa-horizontal", 3, "8-12"],
     ["curl-femoral-sentado", 3, "10-15"],
     ["extension-cuadriceps-maquina", 3, "10-15"],
     ["abductores-maquina", 3, "12-15"],
@@ -64,6 +69,7 @@ const ROUTINES_B = {
     ["patada-triceps-polea-baja", 3, "10-15 por lado"],
   ],
   viernes: [
+    ["bicicleta-estatica", 1, "5 min"],
     ["prensa-piernas-45", 3, "8-12"],
     ["curl-femoral-sentado", 3, "10-15"],
     ["extension-cuadriceps-maquina", 3, "10-15"],
@@ -220,14 +226,18 @@ function getResumenRutinaDelDia(dia, fecha = UI.getHoy()) {
 // OBTENER EJERCICIOS COMPLETOS DEL DÍA
 // ==========================================
 
+const DESCANSOS_POR_EJERCICIO = {
+  "bicicleta-estatica": 0,
+  "prensa-horizontal": 90,
+  "prensa-piernas-45": 90,
+  "curl-femoral-sentado": 60,
+  "extension-cuadriceps-maquina": 60,
+  "abductores-maquina": 45,
+  "aductores-maquina": 45,
+  "gemelo-sentado-maquina": 45,
+};
 const EJERCICIOS_DESCANSO_LARGO = new Set([
-  "press-pecho-maquina",
-  "remo-pecho-apoyado-maquina",
-  "press-hombros-maquina",
   "prensa-piernas-maquina",
-  "prensa-horizontal",
-  "prensa-piernas-45",
-  "sentadilla-hack-maquina",
   "jalon-polea-al-pecho",
   "remo-sentado-polea",
 ]);
@@ -246,7 +256,7 @@ function getEjerciciosPorDia(dia, fecha = UI.getHoy()) {
         ...base,
         dia,
         series: Number(series) || 3,
-        descanso: EJERCICIOS_DESCANSO_LARGO.has(id) ? 120 : 90,
+        descanso: DESCANSOS_POR_EJERCICIO[id] ?? (EJERCICIOS_DESCANSO_LARGO.has(id) ? 120 : 90),
         reps: String(reps),
         preparacion: getPreparacionEjercicio(base),
       };

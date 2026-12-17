@@ -1,4 +1,4 @@
-// ==========================================
+﻿// ==========================================
 // RUTINAS (ENTRENAR)
 // ==========================================
 function estimarDuracionRutina(dia, ejercicios) {
@@ -31,6 +31,7 @@ function fechaJuevesAnterior(fecha = UI.getHoy()) {
 
 const Rutinas = {
   seleccionarVariante(dia, variante) {
+    if (dia === "martes" || dia === "viernes") return;
     if (!DAY_KEYS_ROUTINE.includes(dia) || !["A", "B"].includes(variante)) return;
     if (STATE.entrenamientoPendiente?.dia === dia) {
       UI.toast("Pausa o termina ese entrenamiento antes de cambiar de rutina", "error");
@@ -114,11 +115,10 @@ const Rutinas = {
                             <div class="card" style="text-align:center;padding:20px;">
                                 <span style="font-size:40px;display:block;margin-bottom:8px;">${iconos[idx]}</span>
                                 <div style="font-size:20px;font-weight:700;color:var(--text);">${nombres[idx]}</div>
-                                <div class="routine-variant-picker" role="group" aria-label="Elegir rutina para ${nombres[idx]}">
+                                ${["martes", "viernes"].includes(dia) ? "" : `<div class="routine-variant-picker" role="group" aria-label="Elegir rutina para ${nombres[idx]}">
                                   <button type="button" class="routine-variant-btn ${obtenerVarianteRutinaSeleccionada(dia) === "A" ? "active" : ""}" aria-pressed="${obtenerVarianteRutinaSeleccionada(dia) === "A"}" onclick="Rutinas.seleccionarVariante('${dia}', 'A')">Rutina A <small>${etiquetaVarianteRutina(dia, "A")}</small></button>
                                   <button type="button" class="routine-variant-btn ${obtenerVarianteRutinaSeleccionada(dia) === "B" ? "active" : ""}" aria-pressed="${obtenerVarianteRutinaSeleccionada(dia) === "B"}" onclick="Rutinas.seleccionarVariante('${dia}', 'B')">Rutina B <small>${etiquetaVarianteRutina(dia, "B")} · Alternativa</small></button>
-                                </div>
-                                <div class="routine-week-alternation">Alternamos A y B por semanas. Puedes cambiar la rutina solo para este día.</div>
+                                </div><div class="routine-week-alternation">Alternamos A y B por semanas. Puedes cambiar la rutina solo para este día.</div>`}
                                 <div style="font-size:13px;color:var(--text-secondary);margin:4px 0;">
                                 ${getResumenRutinaDelDia(dia)}
                                </div>
@@ -141,7 +141,7 @@ const Rutinas = {
                                       <div class="routine-exercise-row">
                                         <div class="routine-exercise-info">
                                           ${ej.urlGif ? `<button class="routine-exercise-gif" type="button" data-routine-gif="${ExerciseLibrary._escapar(ej.urlGif)}" aria-label="Ampliar GIF de ${ExerciseLibrary._escapar(ej.nombre)}" title="Ampliar GIF"><img src="${ExerciseLibrary._escapar(ej.urlGif)}" alt="GIF de ${ExerciseLibrary._escapar(ej.nombre)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='img/logo-nicogym-600.jpg';this.alt='GIF no disponible';"></button>` : ""}
-                                          <span class="routine-exercise-copy"><strong>${ExerciseLibrary._escapar(ej.nombre)}</strong><small>${ExerciseLibrary._escapar(ej.series)} series · ${ExerciseLibrary._escapar(ej.reps)} repeticiones</small><details class="routine-exercise-help"><summary>Instrucciones y consejos</summary><p><strong>Descripción:</strong> ${htmlTextoAyudaRutina(ej.descripcion || ej.consejos)}</p><p><strong>Preparación:</strong> ${htmlTextoAyudaRutina(ej.preparacion)}</p>${ej.consejos ? `<p><strong>Consejos:</strong> ${htmlTextoAyudaRutina(ej.consejos)}</p>` : ""}${ej.errores ? `<p><strong>Evita:</strong> ${htmlTextoAyudaRutina(ej.errores)}</p>` : ""}</details></span>
+                                          <span class="routine-exercise-copy"><strong>${ExerciseLibrary._escapar(ej.nombre)}</strong><small>${ej.id === "bicicleta-estatica" ? "5 min · calentamiento" : `${ExerciseLibrary._escapar(ej.series)} series · ${ExerciseLibrary._escapar(ej.reps)} repeticiones`}</small><details class="routine-exercise-help"><summary>Instrucciones y consejos</summary><p><strong>Descripción:</strong> ${htmlTextoAyudaRutina(ej.descripcion || ej.consejos)}</p><p><strong>Preparación:</strong> ${htmlTextoAyudaRutina(ej.preparacion)}</p>${ej.consejos ? `<p><strong>Consejos:</strong> ${htmlTextoAyudaRutina(ej.consejos)}</p>` : ""}${ej.errores ? `<p><strong>Evita:</strong> ${htmlTextoAyudaRutina(ej.errores)}</p>` : ""}</details></span>
                                         </div>
                                       </div>
                                     `).join("")}

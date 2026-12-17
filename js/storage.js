@@ -898,6 +898,52 @@ const Storage = {
         d.schemaVersion = 35;
         version = 35;
         cambio = true;
+      } else if (version === 35) {
+        // Actualiza la programación de pierna; conserva el historial y los IDs de ejercicios.
+        d.rutinasPersonalizadas = {
+          ...(d.rutinasPersonalizadas || {}),
+          martes: [
+            ["prensa-horizontal", 3, "8-12"],
+            ["curl-femoral-sentado", 3, "10-15"],
+            ["extension-cuadriceps-maquina", 3, "10-15"],
+            ["abductores-maquina", 3, "12-15"],
+            ["gemelo-sentado-maquina", 3, "12-20"],
+          ],
+          viernes: [
+            ["prensa-piernas-45", 3, "8-12"],
+            ["curl-femoral-sentado", 3, "10-15"],
+            ["extension-cuadriceps-maquina", 3, "10-15"],
+            ["aductores-maquina", 3, "12-15"],
+            ["gemelo-sentado-maquina", 3, "12-20"],
+          ],
+        };
+        if (d.checks && typeof d.checks === "object") {
+          Object.keys(d.checks).forEach((clave) => {
+            if (clave.startsWith("martes-") || clave.startsWith("viernes-")) delete d.checks[clave];
+          });
+        }
+        d.schemaVersion = 36;
+        version = 36;
+        cambio = true;
+      } else if (version === 36) {
+        // Añade la bicicleta al inicio de las sesiones de pierna; conserva el historial.
+        const bicicleta = ["bicicleta-estatica", 1, "5 min"];
+        ["martes", "viernes"].forEach((dia) => {
+          const rutina = d.rutinasPersonalizadas?.[dia];
+          if (!Array.isArray(rutina)) return;
+          d.rutinasPersonalizadas[dia] = [
+            bicicleta,
+            ...rutina.filter((item) => Array.isArray(item) && item[0] !== "bicicleta-estatica"),
+          ];
+        });
+        if (d.checks && typeof d.checks === "object") {
+          Object.keys(d.checks).forEach((clave) => {
+            if (clave.startsWith("martes-") || clave.startsWith("viernes-")) delete d.checks[clave];
+          });
+        }
+        d.schemaVersion = 37;
+        version = 37;
+        cambio = true;
       } else {
         break;
       }

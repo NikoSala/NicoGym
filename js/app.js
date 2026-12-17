@@ -233,7 +233,8 @@ const APP = {
     const opcion = (dia) => {
       const fecha = fechaDeDiaEnSemana(dia);
       const variante = obtenerVarianteRutinaSeleccionada(dia, fecha);
-      return `<div class="comodin-rutina-opcion"><div><strong>${escapeHTML(CONFIG.NOMBRES_DIAS[dia])} · ${escapeHTML(UI.formatearFecha(fecha))}</strong><small>${escapeHTML(`Rutina ${variante} · ${getResumenRutinaDelDia(dia, fecha)}`)}</small></div><div class="comodin-rutina-variantes"><button class="btn btn-ghost" type="button" onclick="APP.iniciarEntrenoComodin('${dia}', 'A')">A</button><button class="btn btn-ghost" type="button" onclick="APP.iniciarEntrenoComodin('${dia}', 'B')">B</button></div></div>`;
+      const pierna = dia === "martes" || dia === "viernes";
+      return `<div class="comodin-rutina-opcion"><div><strong>${escapeHTML(CONFIG.NOMBRES_DIAS[dia])} · ${escapeHTML(UI.formatearFecha(fecha))}</strong><small>${escapeHTML(`${pierna ? "" : `Rutina ${variante} · `}${getResumenRutinaDelDia(dia, fecha)}`)}</small></div><div class="comodin-rutina-variantes">${pierna ? `<button class="btn btn-primary" type="button" onclick="APP.iniciarEntrenoComodin('${dia}', 'A')">Pierna</button>` : `<button class="btn btn-ghost" type="button" onclick="APP.iniciarEntrenoComodin('${dia}', 'A')">A</button><button class="btn btn-ghost" type="button" onclick="APP.iniciarEntrenoComodin('${dia}', 'B')">B</button>`}</div></div>`;
     };
     const recomendacion = estado.recomendada
       ? `<p class="modal-description">Te recomendamos la sesión pendiente más compatible con el siguiente entreno.</p>${opcion(estado.recomendada, "btn btn-primary")}`
@@ -253,6 +254,10 @@ const APP = {
 
   iniciarEntrenoComodin(dia, variante) {
     if (!DAY_KEYS_ROUTINE.includes(dia) || !["A", "B"].includes(variante)) return;
+    if (dia === "martes" || dia === "viernes") {
+      Modal.cerrar();
+      return this.iniciarEntreno(dia);
+    }
     if (obtenerVarianteRutinaSeleccionada(dia) !== variante) {
       const semana = obtenerSemanaRutina();
       const seleccionSemana = STATE.rutinasSeleccionadas[semana] || {};
