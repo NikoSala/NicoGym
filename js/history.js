@@ -209,7 +209,7 @@ const Historial = {
       if (!previo) return ejercicio;
       return {
         ...ejercicio,
-        ...["ordenPrevisto", "ordenReal", "finalizadoAt"].reduce((campos, campo) => {
+        ...["ordenPrevisto", "ordenReal", "finalizadoAt", "avisosMostrados"].reduce((campos, campo) => {
           if (previo[campo] !== undefined) campos[campo] = previo[campo];
           return campos;
         }, {}),

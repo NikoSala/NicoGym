@@ -16,7 +16,7 @@
                         <div class="card-title"><i class="fa-solid fa-user"></i> Perfil</div>
                         <div class="ajustes-item"><span class="aj-label">Nombre</span><input class="input input-sm" id="ajusteNombre" maxlength="80" value="${escapeHTML(STATE.nombre)}" style="width:120px;"></div>
                         <div class="ajustes-item"><span class="aj-label">Altura (cm)</span><input class="input input-sm" type="number" id="ajusteAltura" min="80" max="250" step="1" value="${STATE.altura ?? ""}" style="width:80px;"></div>
-                        <div class="ajustes-item"><span class="aj-label">Peso objetivo (kg)</span><input class="input input-sm" type="number" id="ajusteObjetivo" min="1" max="500" step="0.1" value="${CONFIG.PESO_OBJETIVO ?? ""}" style="width:80px;"></div>
+                        <div class="ajustes-item"><span class="aj-label">Peso objetivo (kg)</span><input class="input input-sm" type="number" id="ajusteObjetivo" min="1" max="500" step="0.1" value="${Objetivos.obtenerPesoObjetivo() ?? ""}" style="width:80px;"></div>
                         <div class="ajustes-item"><label class="aj-label" for="ajusteFechaSinFumar">Inicio sin fumar</label><input class="input input-sm" type="date" id="ajusteFechaSinFumar" max="${UI.getHoy()}" value="${escapeHTML(STATE.ajustes?.fechaInicioNoFumar || "")}"></div>
                         <button class="btn btn-primary btn-block" onclick="Ajustes._guardar()" style="margin-top:10px;"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
                     </div>
@@ -117,9 +117,12 @@
                     UI.toast('La fecha de inicio sin fumar no puede ser futura', 'error');
                     return;
                 }
+                if (!Objetivos.establecerPesoObjetivo(objetivo)) {
+                    UI.toast('Revisa el objetivo de peso', 'error');
+                    return;
+                }
                 STATE.nombre = nombre;
                 STATE.altura = altura;
-                CONFIG.PESO_OBJETIVO = objetivo;
                 STATE.ajustes = { ...STATE.ajustes, nombre, altura, objetivo, fechaInicioNoFumar: fechaInicioNoFumar || null };
                 Storage._calcularDiasSinFumar();
                 Storage._save();

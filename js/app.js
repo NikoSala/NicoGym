@@ -49,7 +49,7 @@ const APP = {
     const a = STATE.ajustes || {};
     if (a.nombre) STATE.nombre = a.nombre;
     if (a.altura) STATE.altura = a.altura;
-    if (a.objetivo) CONFIG.PESO_OBJETIVO = a.objetivo;
+    CONFIG.PESO_OBJETIVO = Objetivos.obtenerPesoObjetivo();
     // El temporizador de descanso queda activado por defecto en la rutina.
     CONFIG.TEMPORIZADOR_DESCANSO = true;
     if (STATE.config) STATE.config.temporizadorDescanso = true;
@@ -93,9 +93,10 @@ const APP = {
       return;
     }
 
-    const vistasProgreso = ["estadisticas", "historial", "peso", "fotos"];
+    const vistasProgreso = ["estadisticas", "historial", "peso", "fotos", "records", "comparador", "objetivos"];
     const progresoVista = vistasProgreso.includes(id) ? id : null;
-    const paginaId = progresoVista ? "progreso" : id;
+    const esPaginaPlan = ["plan", "semana", "agenda"].includes(id);
+    const paginaId = progresoVista ? "progreso" : esPaginaPlan ? "plan" : id;
 
     document
       .querySelectorAll(".page")
@@ -109,12 +110,23 @@ const APP = {
         historial: "progresoHistorialView",
         peso: "progresoPesoView",
         fotos: "progresoFotosView",
+        records: "progresoRecordsView",
+        comparador: "progresoComparadorView",
+        objetivos: "progresoObjetivosView",
       };
       Object.entries(vistas).forEach(([vista, elementoId]) => {
         document.getElementById(elementoId).hidden = progresoVista !== vista;
       });
       document.querySelectorAll("[data-progress-view]").forEach((tab) => {
         tab.classList.toggle("active", tab.dataset.progressView === progresoVista);
+      });
+    }
+    if (esPaginaPlan) {
+      const planVista = id === "agenda" ? "agenda" : "semana";
+      document.getElementById("planSemanaView").hidden = planVista !== "semana";
+      document.getElementById("planAgendaView").hidden = planVista !== "agenda";
+      document.querySelectorAll("[data-plan-view]").forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.planView === planVista);
       });
     }
 
@@ -124,7 +136,7 @@ const APP = {
         b.classList.remove("active");
         b.removeAttribute("aria-current");
       });
-    const navId = progresoVista ? "estadisticas" : id;
+    const navId = progresoVista ? "estadisticas" : esPaginaPlan ? "semana" : id;
     const map = { inicio: 0, rutinas: 1, semana: 2, estadisticas: 3 };
     const btns = document.querySelectorAll(".nav-btn");
     if (map[navId] !== undefined && btns[map[navId]]) {
@@ -135,7 +147,7 @@ const APP = {
     document
       .querySelectorAll(".side-menu .menu-item")
       .forEach((m) => {
-        const activo = m.dataset.page === id;
+        const activo = m.dataset.page === (esPaginaPlan ? "plan" : id);
         m.classList.toggle("active", activo);
         if (activo) m.setAttribute("aria-current", "page");
         else m.removeAttribute("aria-current");
@@ -144,7 +156,7 @@ const APP = {
     if (seccionProgreso) {
       seccionProgreso.classList.toggle(
         "active",
-        ["estadisticas", "historial", "peso", "fotos", "agenda", "records", "comparador", "objetivos"].includes(id),
+        vistasProgreso.includes(id),
       );
       if (seccionProgreso.classList.contains("active")) seccionProgreso.open = true;
     }
@@ -161,6 +173,7 @@ const APP = {
         ExerciseLibrary.render();
         break;
       case "semana":
+      case "plan":
         Semana.render();
         break;
       case "peso":
@@ -875,6 +888,10 @@ const APP = {
       : seriesActualesEntreno.map(() => Number(registro?.peso) || 0);
 
     const seriesObjetivoEjercicio = obtenerSeriesEntrenoEjercicio(ej);
+    const indiceEnRutina = getEjerciciosPorDia(ej.dia).findIndex((ejercicio) => ejercicio.id === ej.id);
+    const claveCheckEjercicio = `${ej.dia}-${indiceEnRutina}`;
+    const ejercicioFinalizado = indiceEnRutina >= 0 && STATE.checks[claveCheckEjercicio] === true;
+    const puedeCambiarFinalizacion = indiceEnRutina >= 0 && seriesActualesEntreno.length >= seriesObjetivoEjercicio;
     const repsObjetivoEjercicio = obtenerRepsObjetivoEjercicio(ej);
     const usaSegundos = /\b(?:s|seg(?:undos?)?)\b/i.test(String(ej.reps || ""));
 
@@ -1275,6 +1292,7 @@ const APP = {
             type="button"
             class="me-workout-save-button"
             onclick="APP._guardarSerie()"
+            ${seriesActualesEntreno.length >= seriesObjetivoEjercicio ? "disabled" : ""}
           >
 
             <span class="me-workout-save-main">
@@ -1287,6 +1305,8 @@ const APP = {
             </span>
 
           </button>
+
+          ${puedeCambiarFinalizacion ? `<button type="button" class="btn btn-ghost btn-block" onclick="APP._alternarFinalizacionActual()">${ejercicioFinalizado ? "Desmarcar ejercicio" : "Marcar ejercicio como finalizado"}</button>` : ""}
 
           <button type="button" class="btn btn-ghost btn-block" onclick="APP._omitirEjercicio()">
             Omitir este ejercicio y continuar
@@ -1825,6 +1845,49 @@ const APP = {
       if (CONFIG.TEMPORIZADOR_DESCANSO) this._mostrarDescanso(ej.descanso || 60);
       else this._mostrarEjercicio();
     }
+  },
+
+  _alternarFinalizacionActual() {
+    const ej = ejerciciosEntreno[idxEjercicioActual];
+    if (!ej) return;
+    const ejerciciosDia = getEjerciciosPorDia(ej.dia);
+    const indice = ejerciciosDia.findIndex((ejercicio) => ejercicio.id === ej.id);
+    if (indice < 0) return;
+    const clave = `${ej.dia}-${indice}`;
+    const sesion = STATE.historialEntrenos.find((item) => item.fecha === UI.getHoy() && item.dia === ej.dia);
+    const registro = sesion?.ejercicios?.find((item) => coincideRegistroEjercicio(item, ej));
+    if (!registro) return;
+
+    if (STATE.checks[clave] === true) {
+      delete STATE.checks[clave];
+      delete registro.finalizadoAt;
+      delete registro.ordenReal;
+    } else {
+      const parsed = parseReps(registro.reps);
+      const pesos = parsed.valid ? obtenerPesosSeries(registro, parsed.series) : [];
+      if (!parsed.valid || parsed.series.length < obtenerSeriesEntrenoEjercicio(ej) || pesos.length !== parsed.series.length || pesos.some((peso) => !Number.isFinite(Number(peso)))) {
+        UI.toast("Completa todas las series con peso y repeticiones antes de finalizar", "error");
+        return;
+      }
+      STATE.checks[clave] = true;
+      registro.ordenPrevisto = indice + 1;
+      registro.finalizadoAt = new Date().toISOString();
+    }
+
+    sesion.ejercicios
+      .map((item, indiceRegistro) => ({ item, indiceRegistro }))
+      .filter(({ item }) => item.finalizadoAt)
+      .sort((a, b) => {
+        const tiempoA = Date.parse(a.item.finalizadoAt);
+        const tiempoB = Date.parse(b.item.finalizadoAt);
+        return (Number.isFinite(tiempoA) ? tiempoA : 0) - (Number.isFinite(tiempoB) ? tiempoB : 0) || a.indiceRegistro - b.indiceRegistro;
+      })
+      .forEach(({ item }, indiceReal) => { item.ordenReal = indiceReal + 1; });
+
+    Storage._save();
+    this._mostrarEjercicio();
+    const rutinaCompleta = ejerciciosDia.length > 0 && ejerciciosDia.every((_, indiceEjercicio) => STATE.checks[`${ej.dia}-${indiceEjercicio}`] === true);
+    if (rutinaCompleta) setTimeout(() => this._finalizarEntreno(), CONFIG.TIEMPO_MSG_COMPLETADO + 200);
   },
 
   _omitirEjercicio() {
