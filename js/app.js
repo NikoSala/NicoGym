@@ -825,6 +825,7 @@ const APP = {
 
     const ej = ejerciciosEntreno[idxEjercicioActual];
     const total = ejerciciosEntreno.length;
+    const usaMancuernas = /mancuerna/i.test(`${ej.tipoCarga || ""} ${(ej.material || []).join(" ")} ${ej.nombre || ""}`);
     const etiquetaCargaManual = ej.etiquetaCargaManual || "Carga adicional";
     const textoCargaManualCero = ej.textoCargaManualCero || "0 = peso corporal";
 
@@ -1167,6 +1168,7 @@ const APP = {
                 <label class="me-workout-load-manual-label" for="mePesoCalentamiento">${ej.id === "press-banca-barra" ? "Discos del calentamiento (kg)" : "Peso de calentamiento (kg)"}</label>
                 <input class="me-workout-load-manual-input" type="number" id="mePesoCalentamiento" min="0" max="500" step="0.5" value="${ej.id === "press-banca-barra" ? (pesosSeriesActualesEntreno.length ? Math.max(0, Number(pesosSeriesActualesEntreno[0]) - obtenerPesoBarraPressBanca()) : 0) : (pesosSeriesActualesEntreno[0] || 30)}" aria-label="Peso de calentamiento en kilogramos">
                 <div class="me-workout-load-hint" style="margin-top:4px;font-size:9px;color:var(--text-muted);">Esta serie queda marcada aparte y no cuenta entre las efectivas.</div>
+                ${usaMancuernas ? `<div class="me-workout-load-hint">Registra el peso de una mancuerna.</div>` : ""}
                 ${ej.id === "press-banca-barra" ? `<div class="me-workout-load-hint">Introduce solo los discos; se suman ${obtenerPesoBarraPressBanca()} kg de barra.</div>` : ""}
               ` : ej.tipoCarga && ej.id !== "press-banca-barra" ? `
                 <div class="me-workout-load-value" style="cursor: pointer;" onclick="APP._abrirSelectorPeso('${ej.nombre}')">
@@ -1175,7 +1177,7 @@ const APP = {
                   </span> kg
                 </div>
                 <div class="me-workout-load-subtitle">
-                  ${ej.tipoCarga === WEIGHTS?.TIPOS?.UNA_MANCUERNA ? "Una mancuerna" : ej.tipoCarga === WEIGHTS?.TIPOS?.BARRA_LARGA ? "Barra" : "Por mancuerna"}
+                  ${usaMancuernas ? "Peso de una mancuerna" : ej.tipoCarga === WEIGHTS?.TIPOS?.BARRA_LARGA ? "Barra" : "Por mancuerna"}
                 </div>
                 <div class="me-workout-load-hint" style="margin-top:4px;font-size:9px;color:var(--text-muted);">
                   <i class="fa-solid fa-pen"></i> Toca para elegir el peso
@@ -1563,7 +1565,37 @@ const APP = {
     this._guardarSerieConfirmada();
   },
 
-  _guardarSerieConfirmada() {
+  _confirmarAvisosRegistro(mensajes) {
+    return new Promise((resolve) => {
+      Modal.abrir(`
+        <div class="me-set-review">
+          <h2>Revisa este registro</h2>
+          <ul>${mensajes.map((mensaje) => `<li>${escapeHTML(mensaje)}</li>`).join("")}</ul>
+          <div class="me-set-review-actions">
+            <button type="button" class="btn btn-ghost" id="meAvisoRevisar">Revisar datos</button>
+            <button type="button" class="btn btn-primary" id="meAvisoGuardar">Guardar igualmente</button>
+          </div>
+        </div>`);
+      const contenido = document.getElementById("modalGlobalContent");
+      const botonCerrar = document.querySelector("#modalGlobal .modal-close");
+      const terminar = (guardar) => {
+        document.removeEventListener("keydown", alPulsarEscape);
+        botonCerrar?.removeEventListener("click", alCerrar);
+        Modal.cerrar();
+        resolve(guardar);
+      };
+      const alCerrar = () => terminar(false);
+      const alPulsarEscape = (event) => {
+        if (event.key === "Escape") terminar(false);
+      };
+      contenido.querySelector("#meAvisoRevisar").addEventListener("click", () => terminar(false), { once: true });
+      contenido.querySelector("#meAvisoGuardar").addEventListener("click", () => terminar(true), { once: true });
+      botonCerrar?.addEventListener("click", alCerrar, { once: true });
+      document.addEventListener("keydown", alPulsarEscape);
+    });
+  },
+
+  async _guardarSerieConfirmada() {
     const ej = ejerciciosEntreno[idxEjercicioActual];
     const seriesObjetivo = obtenerSeriesEntrenoEjercicio(ej);
     const usaSegundos = /\b(?:s|seg(?:undos?)?)\b/i.test(String(ej.reps || ""));
@@ -1596,8 +1628,45 @@ const APP = {
       return;
     }
     if (this._guardandoSerie) return;
-    if (CONFIG.TEMPORIZADOR_DESCANSO) void this._solicitarWakeLock(true);
     this._guardandoSerie = true;
+    const hoyAviso = UI.getHoy();
+    const sesionAviso = STATE.historialEntrenos.find((sesion) => sesion.fecha === hoyAviso && sesion.dia === ej.dia);
+    const registroAviso = sesionAviso?.ejercicios?.find((item) => coincideRegistroEjercicio(item, ej));
+    const avisosMostrados = Array.isArray(registroAviso?.avisosMostrados) ? registroAviso.avisosMostrados : [];
+    const clavesAviso = [];
+    const mensajesAviso = [];
+    const completaraEjercicio = seriesActualesEntreno.length + 1 >= seriesObjetivo;
+    if (completaraEjercicio) {
+      const repsFinales = [...seriesActualesEntreno, reps];
+      const pesosFinales = [...pesosSeriesActualesEntreno, peso];
+      if (!avisosMostrados.includes("series-incompletas") && (repsFinales.some((valor) => !Number.isInteger(valor) || valor < 1) || pesosFinales.length !== repsFinales.length || pesosFinales.some((valor) => !Number.isFinite(valor) || valor < 0))) {
+        mensajesAviso.push("Hay alguna serie sin peso o sin repeticiones. Revisa antes de finalizar.");
+        clavesAviso.push("series-incompletas");
+      }
+    }
+    if (completaraEjercicio && !avisosMostrados.includes("salto-peso")) {
+      const historialAnterior = typeof ExerciseProgression !== "undefined"
+        ? ExerciseProgression.historial(ej).filter((sesion) => sesion.fecha !== hoyAviso)
+        : [];
+      const pesosAnteriores = historialAnterior.flatMap((sesion) => sesion.pesos || []).map(Number).filter(Number.isFinite);
+      const maximoAnterior = Math.max(0, ...pesosAnteriores);
+      const maximoHoy = Math.max(peso, ...pesosSeriesActualesEntreno);
+      if (maximoAnterior > 0 && maximoHoy > maximoAnterior * 1.3) {
+        const porcentaje = Math.round(((maximoHoy / maximoAnterior) - 1) * 100);
+        mensajesAviso.push(`Este peso es un ${porcentaje} % más que tu máximo anterior (${maximoAnterior} kg). ¿Seguro?`);
+        clavesAviso.push("salto-peso");
+      }
+    }
+    const esUnilateral = /unilateral|por lado|una mano|a una mano|one.?arm|one.?hand/i.test(`${ej.id || ""} ${ej.nombre || ""} ${ej.reps || ""}`);
+    if (completaraEjercicio && esUnilateral && !avisosMostrados.includes("unilateral-lados")) {
+      mensajesAviso.push("Este ejercicio es unilateral y la app no separa los lados. ¿Has registrado ambos? Si falta uno, revisa antes de guardar.");
+      clavesAviso.push("unilateral-lados");
+    }
+    if (mensajesAviso.length && !await this._confirmarAvisosRegistro(mensajesAviso)) {
+      this._guardandoSerie = false;
+      return;
+    }
+    if (CONFIG.TEMPORIZADOR_DESCANSO) void this._solicitarWakeLock(true);
 
     pesoActualEntreno = peso;
     seriesActualesEntreno.push(reps);
@@ -1672,6 +1741,9 @@ const APP = {
     registro.repsTotales = seriesActualesEntreno.reduce((a, b) => a + b, 0);
     registro.tecnicaCorrecta = document.getElementById("meTecnicaCorrecta")?.checked === true;
     registro.timestamp = Date.now();
+    if (clavesAviso.length) {
+      registro.avisosMostrados = [...new Set([...(registro.avisosMostrados || []), ...clavesAviso])];
+    }
 
     this._recalcularTotalesSesion();
     const ejerciciosDia = getEjerciciosPorDia(dia);
