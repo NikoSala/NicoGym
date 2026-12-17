@@ -26,6 +26,7 @@ function tocaSincronizarDomingo(lastSyncAt) {
   const ultima = Date.parse(lastSyncAt);
   if (Number.isNaN(ultima)) return true;
   // Toca si aún no se ha sincronizado desde el domingo de esta semana.
+  // Si el domingo no se abre la app, se sincroniza en la siguiente apertura.
   return ultima < inicioSemanaActualDomingo().getTime();
 }
 
@@ -88,25 +89,33 @@ async function syncToGitHub(state, { force = false } = {}) {
 
   const api = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}`;
   try {
-    // 1) SHA actual del archivo (necesario para actualizar; 404 si aún no existe)
-    let sha;
-    const getRes = await fetch(`${api}?ref=${encodeURIComponent(cfg.branch)}`, {
-      headers: ghHeaders(cfg.token),
-    });
-    if (getRes.ok) sha = (await getRes.json()).sha;
-    else if (getRes.status !== 404) return { ok: false, reason: `http_${getRes.status}` };
+    // Crear/actualizar con reintento: si GitHub devuelve 409 (el archivo
+    // cambió entre la lectura y la escritura), se relee el SHA y se reintenta.
+    // La lectura lleva no-store y marca de tiempo para que ninguna caché
+    // (service worker o navegador) devuelva un SHA antiguo.
+    let putRes;
+    for (let intento = 0; intento < 3; intento++) {
+      let sha;
+      const getRes = await fetch(
+        `${api}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`,
+        { headers: ghHeaders(cfg.token), cache: "no-store" },
+      );
+      if (getRes.ok) sha = (await getRes.json()).sha;
+      else if (getRes.status !== 404) return { ok: false, reason: `http_${getRes.status}` };
 
-    // 2) Crear/actualizar el archivo (crea un commit)
-    const putRes = await fetch(api, {
-      method: "PUT",
-      headers: { ...ghHeaders(cfg.token), "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: `NicoGym backup ${new Date().toISOString().slice(0, 10)}`,
-        content: toBase64Utf8(text),
-        branch: cfg.branch,
-        ...(sha ? { sha } : {}),
-      }),
-    });
+      putRes = await fetch(api, {
+        method: "PUT",
+        headers: { ...ghHeaders(cfg.token), "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({
+          message: `NicoGym backup ${new Date().toISOString().slice(0, 10)}`,
+          content: toBase64Utf8(text),
+          branch: cfg.branch,
+          ...(sha ? { sha } : {}),
+        }),
+      });
+      if (putRes.ok || putRes.status !== 409) break;
+    }
     if (!putRes.ok) return { ok: false, reason: `http_${putRes.status}` };
 
     const now = new Date().toISOString();
