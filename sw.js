@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "nicogym-";
-const CACHE_VERSION = "shell-v98";
+const CACHE_VERSION = "shell-v99";
 const SHELL_CACHE = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-v1`;
 const MAX_RUNTIME_CACHE_ENTRIES = 120;
@@ -19,7 +19,7 @@ const APP_SHELL = [
   "./js/helpers.js?v=20261117b",
   "./js/routines.js?v=20261215a",
   "./js/cargas.js",
-  "./js/storage.js?v=20261215a",
+  "./js/storage.js?v=20261217a",
   "./js/state.js?v=20261214a",
   "./js/ui.js?v=20261001b",
   "./js/modal.js",
@@ -33,10 +33,11 @@ const APP_SHELL = [
   "./js/stats.js?v=20261117b",
   "./js/agenda.js?v=20261028c",
   "./js/photos.js?v=20261001a",
-  "./js/settings.js?v=20261001a",
+  "./js/settings.js?v=20261217a",
   "./js/comparador.js?v=20261117b",
   "./js/objetivos.js?v=20261021d",
   "./js/history.js?v=20261214c",
+  "./nicogym-sync-github.js?v=20261217a",
   "./js/init.js?v=20261028b",
 ];
 
