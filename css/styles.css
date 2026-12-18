@@ -7666,3 +7666,13 @@ input:focus, select:focus, textarea:focus {
 .comodin-rutina-opcion small{color:var(--text-secondary);font-size:12px}
 .comodin-rutina-variantes{display:flex;gap:6px;flex-shrink:0}
 .comodin-rutina-variantes .btn{min-width:42px;padding:8px 12px}
+.routine-variant-picker{background:#171b22;border:1px solid rgba(255,255,255,.14)}
+.routine-variant-btn{color:#c7cbd1}
+.routine-variant-btn.active{background:#292e37;border-color:#a51d3a;color:#fff}
+.routine-variant-btn small{color:inherit}
+.superset-gif-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.superset-gif-pair figure{margin:0;min-width:0;background:var(--nico-charcoal);border:1px solid var(--border);border-radius:12px;overflow:hidden;text-align:center}
+.superset-gif-pair img{display:block;width:100%;height:150px;object-fit:contain}
+.superset-gif-pair figcaption{padding:7px;font-size:12px;font-weight:700;color:var(--text-secondary)}
+.me-workout-exercise-number{color:var(--nico-gold)!important}
+@media(max-width:680px){.me-workout-save-button{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;width:100%;box-shadow:0 -8px 24px rgba(0,0,0,.32)!important}.superset-gif-pair img{height:112px}}

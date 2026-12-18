@@ -837,6 +837,7 @@ const APP = {
     }
 
     const ej = ejerciciosEntreno[idxEjercicioActual];
+    const parSuperserie = ej.superserieId ? ejerciciosEntreno.filter((item) => item.superserieId === ej.superserieId) : [];
     const total = ejerciciosEntreno.length;
     const rondaSuperserie = ej.superserieId
       ? Math.min(3, (seriesActualesEntreno.length || 0) + 1)
@@ -986,8 +987,11 @@ const APP = {
       },
     ).join("");
 
-    const consejosHtml = ej.consejos
-      ? ej.consejos
+    const consejosBase = ej.superserieId
+      ? ["Curl inclinado: banco a 45–60°, brazos colgando detrás del cuerpo; supina al subir, mantén el torso quieto y baja controlado.", "Elevaciones laterales: usa poco peso, codos ligeramente flexionados; guía con los codos hasta la altura del hombro, sin encoger trapecios ni balancearte, y baja despacio.", "Superserie: completa A y pasa inmediatamente a B; descansa 90 segundos entre rondas. Registra el peso de una sola mancuerna en ambos ejercicios."]
+      : (ej.consejos || "");
+    const consejosHtml = consejosBase
+      ? consejosBase
           .split("\n")
           .filter((consejo) => consejo.trim())
           .map((consejo) => `<li>${consejo.trim()}</li>`)
@@ -1121,7 +1125,7 @@ const APP = {
               </summary>
               <div class="me-workout-tips-content">
                 <ul>${consejosHtml}</ul>
-                <ul class="me-workout-tips-errors">${erroresHtml}</ul>
+                ${ej.superserieId ? "" : `<ul class="me-workout-tips-errors">${erroresHtml}</ul>`}
                 <p><strong>Material:</strong> ${ExerciseLibrary._escapar((ej.material || ["No especificado"]).join(", "))}</p>
               </div>
             </details>
@@ -1129,7 +1133,9 @@ const APP = {
             <div class="me-workout-image-card">
 
               ${
-                ej.urlGif
+                ej.superserieId && parSuperserie.length === 2
+                  ? `<div class="superset-gif-pair">${parSuperserie.map((item, index) => `<figure><img src="${item.urlGif}" alt="GIF ${index ? "B · Elevaciones laterales" : "A · Curl inclinado"}" loading="lazy" onerror="this.onerror=null;this.src='img/logo-nicogym-600.jpg';"><figcaption>${index ? "B · Elevaciones laterales" : "A · Curl inclinado"}</figcaption></figure>`).join("")}</div>`
+                  : ej.urlGif
                   ? `
                     <img
                       src="${ej.urlGif}"
@@ -1276,7 +1282,7 @@ const APP = {
             </div>
 
             <div class="me-workout-reps-target">
-              ${ej.esSerieCalentamiento && seriesActualesEntreno.length === 0 ? "Usa menos peso para calentar; esta serie se guarda aparte de las efectivas." : `Objetivo de progresión: 3 series efectivas × 8–12 ${usaSegundos ? "segundos" : "reps"}`}
+              ${ej.esSerieCalentamiento && seriesActualesEntreno.length === 0 ? "Usa menos peso para calentar; esta serie se guarda aparte de las efectivas." : `Objetivo: ${ej.superserieId ? `3 rondas × ${ej.reps}` : `3 series efectivas × 8–12`} ${usaSegundos ? "segundos" : "reps"}`}
             </div>
             ${!usaSegundos ? `<label class="exercise-technique-check"><input type="checkbox" id="meTecnicaCorrecta" ${registro?.tecnicaCorrecta === true ? "checked" : ""}><span>La técnica ha sido correcta en todas las series</span></label>` : ""}
 
