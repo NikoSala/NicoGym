@@ -28,7 +28,8 @@ const ROUTINES = {
     ["aperturas-peck-deck", 3, "10-15"],
     ["press-hombros-maquina", 3, "8-12"],
     ["dominadas-asistidas", 3, "8-12"],
-    ["curl-inclinado-alterno-supinacion", 4, "10-15"],
+    ["curl-inclinado-alterno-supinacion", 3, "10-15"],
+    ["elevaciones-laterales", 3, "12-20"],
     ["extension-triceps-polea-sobre-cabeza", 3, "10-15"],
   ],
 
@@ -66,6 +67,7 @@ const ROUTINES_B = {
     ["remo-pecho-apoyado-maquina", 3, "8-12"],
     ["press-hombros-maquina", 3, "8-12"],
     ["curl-inclinado-alterno-supinacion", 3, "10-15"],
+    ["elevaciones-laterales", 3, "12-20"],
     ["patada-triceps-polea-baja", 3, "10-15 por lado"],
   ],
   viernes: [
@@ -252,6 +254,7 @@ function getEjerciciosPorDia(dia, fecha = UI.getHoy()) {
 
       if (!base) return null;
 
+      const superserieJueves = dia === "jueves" && ["curl-inclinado-alterno-supinacion", "elevaciones-laterales"].includes(id);
       return {
         ...base,
         dia,
@@ -259,6 +262,7 @@ function getEjerciciosPorDia(dia, fecha = UI.getHoy()) {
         descanso: DESCANSOS_POR_EJERCICIO[id] ?? (EJERCICIOS_DESCANSO_LARGO.has(id) ? 120 : 90),
         reps: String(reps),
         preparacion: getPreparacionEjercicio(base),
+        ...(superserieJueves ? { superserieId: "jueves-curl-laterales", superserieRondas: 3, descanso: 90 } : {}),
       };
     })
     .filter(Boolean);

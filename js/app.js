@@ -838,6 +838,9 @@ const APP = {
 
     const ej = ejerciciosEntreno[idxEjercicioActual];
     const total = ejerciciosEntreno.length;
+    const rondaSuperserie = ej.superserieId
+      ? Math.min(3, (seriesActualesEntreno.length || 0) + 1)
+      : 0;
     const usaMancuernas = /mancuerna/i.test(`${ej.tipoCarga || ""} ${(ej.material || []).join(" ")} ${ej.nombre || ""}`);
     const etiquetaCargaManual = ej.etiquetaCargaManual || "Carga adicional";
     const textoCargaManualCero = ej.textoCargaManualCero || "0 = peso corporal";
@@ -1095,7 +1098,7 @@ const APP = {
           <div class="me-workout-title-card">
 
             <div class="me-workout-exercise-number">
-              EJERCICIO ${idxEjercicioActual + 1} DE ${total}
+              ${ej.superserieId ? `RONDA ${rondaSuperserie}/3 · ${ej.id === "curl-inclinado-alterno-supinacion" ? "A · CURL INCLINADO" : "B · ELEVACIONES LATERALES"}` : `EJERCICIO ${idxEjercicioActual + 1} DE ${total}`}
             </div>
 
             <h1 class="me-workout-title">
@@ -1734,6 +1737,11 @@ const APP = {
       entrenamiento.ejercicios.push(registro);
     }
 
+    if (ej.superserieId) {
+      registro.superserieId = ej.superserieId;
+      registro.rondas = [...(registro.rondas || []), seriesActualesEntreno.length];
+    }
+
     registro.exerciseId = ej.id;
     registro.peso = peso;
     if (ej.id === "press-banca-barra") registro.pesoBarraIncluidaKg = obtenerPesoBarraPressBanca();
@@ -1815,7 +1823,9 @@ const APP = {
         const indiceEjercicioAnterior = idxEjercicioActual;
         idxEjercicioActual = siguientePendiente >= 0 ? siguientePendiente : Math.min(idxEjercicioActual + 1, ejerciciosEntreno.length - 1);
         const cambioEjercicio = idxEjercicioActual !== indiceEjercicioAnterior;
-        if (CONFIG.TEMPORIZADOR_DESCANSO)
+        if (ej.superserieId && ej.id === "curl-inclinado-alterno-supinacion") {
+          setTimeout(() => this._mostrarEjercicio(), CONFIG.TIEMPO_MSG_COMPLETADO);
+        } else if (CONFIG.TEMPORIZADOR_DESCANSO)
         setTimeout(() => this._mostrarDescanso(
           cambioEjercicio ? DESCANSO_ENTRE_EJERCICIOS : ej.descanso || 90,
           cambioEjercicio,
@@ -1834,7 +1844,15 @@ const APP = {
         "success",
       );
       this._guardandoSerie = false;
-      if (CONFIG.TEMPORIZADOR_DESCANSO) this._mostrarDescanso(ej.descanso || 60);
+      if (ej.superserieId) {
+        const pareja = ejerciciosEntreno.findIndex((item, indice) => indice !== idxEjercicioActual && item.superserieId === ej.superserieId);
+        const siguienteIndice = ej.id === "curl-inclinado-alterno-supinacion"
+          ? pareja
+          : ejerciciosEntreno.findIndex((item) => item.superserieId === ej.superserieId && item.id === "curl-inclinado-alterno-supinacion");
+        if (siguienteIndice >= 0) idxEjercicioActual = siguienteIndice;
+        if (ej.id === "elevaciones-laterales" && CONFIG.TEMPORIZADOR_DESCANSO) this._mostrarDescanso(90);
+        else this._mostrarEjercicio();
+      } else if (CONFIG.TEMPORIZADOR_DESCANSO) this._mostrarDescanso(ej.descanso || 60);
       else this._mostrarEjercicio();
     }
   },
