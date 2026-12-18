@@ -988,7 +988,7 @@ const APP = {
     ).join("");
 
     const consejosBase = ej.superserieId
-      ? ["Curl inclinado: banco a 45–60°, brazos colgando detrás del cuerpo; supina al subir, mantén el torso quieto y baja controlado.", "Elevaciones laterales: usa poco peso, codos ligeramente flexionados; guía con los codos hasta la altura del hombro, sin encoger trapecios ni balancearte, y baja despacio.", "Superserie: completa A y pasa inmediatamente a B; descansa 90 segundos entre rondas. Registra el peso de una sola mancuerna en ambos ejercicios."]
+      ? ["Curl inclinado: banco a 45–60°, brazos colgando detrás del cuerpo; supina al subir, mantén el torso quieto y baja controlado.", "Elevaciones laterales: usa poco peso, codos ligeramente flexionados; guía con los codos hasta la altura del hombro, sin encoger trapecios ni balancearte, y baja despacio.", "Superserie: completa A y pasa inmediatamente a B; descansa 90 segundos entre rondas. Registra el peso de una sola mancuerna en ambos ejercicios."].join("\n")
       : (ej.consejos || "");
     const consejosHtml = consejosBase
       ? consejosBase
